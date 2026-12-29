@@ -25,6 +25,16 @@ public class Checks {
         assert 10 - visited.size() == sums[cut];
       }
     }
+    // An unreachable predecessor contributes neither bytes nor a path.
+    int[][] graph = {{1}, {}, {1, 1}};
+    var report = Engine.analyze(2, graph, new long[] {Long.MAX_VALUE, 7, 3});
+    assert Arrays.equals(report.retained(), new long[] {0, 7, 10});
+    assert Arrays.equals(report.parent(), new int[] {-1, 2, -1});
+    try {
+      Engine.analyze(0, graph, new long[] {Long.MAX_VALUE, 1, 0});
+      throw new AssertionError("retained size wrapped");
+    } catch (ArithmeticException expected) {
+    }
     System.out.println("All assertions passed");
   }
 }
